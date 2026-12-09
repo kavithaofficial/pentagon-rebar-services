@@ -156,16 +156,18 @@
             </p>
           </div>
 
-          <form id="contact-rfq-form" onsubmit="event.preventDefault(); document.getElementById('form-success-message').style.display = 'block'; this.reset();">
+          <form id="contact-rfq-form" action="https://formspree.io/f/xaejypaq" method="POST">
+            <input type="hidden" name="_subject" value="New Estimate Request — Pentagon Rebar Services">
+
             <!-- Row 1: Name & Company -->
             <div class="form-row-2">
               <div class="form-field-group">
                 <label class="form-label" for="contact-name">Your Full Name *</label>
-                <input type="text" id="contact-name" class="form-input-text" placeholder="e.g. David Vance" required>
+                <input type="text" id="contact-name" name="full_name" class="form-input-text" placeholder="e.g. David Vance" required>
               </div>
               <div class="form-field-group">
                 <label class="form-label" for="contact-company">Company Name *</label>
-                <input type="text" id="contact-company" class="form-input-text" placeholder="e.g. Apex Structural Contractors" required>
+                <input type="text" id="contact-company" name="company_name" class="form-input-text" placeholder="e.g. Apex Structural Contractors" required>
               </div>
             </div>
 
@@ -173,11 +175,11 @@
             <div class="form-row-2">
               <div class="form-field-group">
                 <label class="form-label" for="contact-email">Corporate Email *</label>
-                <input type="email" id="contact-email" class="form-input-text" placeholder="e.g. estimating@apexstructural.com" required>
+                <input type="email" id="contact-email" name="email" class="form-input-text" placeholder="e.g. estimating@apexstructural.com" required>
               </div>
               <div class="form-field-group">
-                <label class="form-label" for="contact-phone">Phone Number *</label>
-                <input type="tel" id="contact-phone" class="form-input-text" placeholder="e.g. (555) 234-5678" required>
+                <label class="form-label" for="contact-phone">Phone Number (Optional)</label>
+                <input type="tel" id="contact-phone" name="phone_number" class="form-input-text" placeholder="e.g. (555) 234-5678">
               </div>
             </div>
 
@@ -185,7 +187,7 @@
             <div class="form-row-2">
               <div class="form-field-group">
                 <label class="form-label" for="contact-service">Service Required *</label>
-                <select id="contact-service" class="form-select" required>
+                <select id="contact-service" name="service_required" class="form-select" required>
                   <option value="">Select service...</option>
                   <option value="Both">Both (01 Rebar Estimation + 02 Concrete Estimation)</option>
                   <option value="Rebar">01 — Rebar Estimation Only</option>
@@ -194,39 +196,40 @@
               </div>
               <div class="form-field-group">
                 <label class="form-label" for="contact-bid-date">Bid Closing / Target Date *</label>
-                <input type="date" id="contact-bid-date" class="form-input-text" required>
+                <input type="date" id="contact-bid-date" name="bid_closing_date" class="form-input-text" required>
               </div>
             </div>
 
             <!-- Row 4: Project Details -->
             <div class="form-field-group">
               <label class="form-label" for="contact-project">Project Name &amp; General Location (Optional)</label>
-              <input type="text" id="contact-project" class="form-input-text" placeholder="e.g. Riverfront Commercial Center, Building B">
+              <input type="text" id="contact-project" name="project_name_location" class="form-input-text" placeholder="e.g. Riverfront Commercial Center, Building B">
             </div>
 
-            <!-- Row 5: Drawing Link Field -->
+            <!-- Row 5: Google Drive Link Field -->
             <div class="form-field-group">
-              <label class="form-label" for="contact-link">Plan Room / File Download Link (Recommended)</label>
-              <input type="url" id="contact-link" class="form-input-text" placeholder="Paste link to Google Drive, Dropbox, OneDrive, Procore, or Box...">
+              <label class="form-label" for="contact-link">Google Drive Link (Optional)</label>
+              <input type="text" id="contact-link" name="google_drive_link" class="form-input-text" placeholder="https://drive.google.com/...">
               <span style="font-size: 0.78rem; color: var(--text-muted); margin-top: 5px; display: block;">
-                Please ensure link sharing permissions allow access to structural sheets, schedules, and addenda.
+                Paste the Google Drive link of your drawing files here. Please make sure the link is set to 'Anyone with the link can view' and Pentagon Rebar Services has permission to access it.
               </span>
+              <span id="contact-link-error" style="display: none; font-size: 0.8rem; color: #F87171; margin-top: 6px;"></span>
             </div>
 
             <!-- Row 6: Direct Drawing Upload (Optional) -->
             <div class="form-field-group">
               <label class="form-label" for="contact-file">Or Direct File Upload (PDF / ZIP up to 25MB)</label>
-              <input type="file" id="contact-file" class="form-input-text" accept=".pdf,.zip,.dwg">
+              <input type="file" id="contact-file" name="drawing_file" class="form-input-text" accept=".pdf,.zip,.dwg">
             </div>
 
             <!-- Row 7: Scope Details / Notes -->
             <div class="form-field-group">
               <label class="form-label" for="contact-notes">Project Details &amp; Scope Requirements</label>
-              <textarea id="contact-notes" class="form-textarea" placeholder="Note any specific structural elements, issued addenda numbers, or scope exclusions..."></textarea>
+              <textarea id="contact-notes" name="project_details_scope" class="form-textarea" placeholder="Note any specific structural elements, issued addenda numbers, or scope exclusions..."></textarea>
             </div>
 
             <!-- Submit Button -->
-            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+            <button type="submit" id="contact-submit-btn" class="btn btn-primary btn-lg" style="width: 100%;">
               REQUEST AN ESTIMATE &rarr;
             </button>
           </form>
@@ -239,6 +242,17 @@
             </div>
             <p style="color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5;">
               Thank you. Our preconstruction estimators have received your inquiry. We will review your drawing documents and respond with scope confirmation and scheduling.
+            </p>
+          </div>
+
+          <!-- Error Box -->
+          <div id="form-error-message" style="display: none; margin-top: 24px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: var(--radius-sm); padding: 20px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <h4 style="font-size: 1.05rem; color: #FFFFFF; font-weight: 700;">Submission Failed</h4>
+            </div>
+            <p id="form-error-text" style="color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5;">
+              We were unable to submit your request. Please check your entries and try again.
             </p>
           </div>
         </div>

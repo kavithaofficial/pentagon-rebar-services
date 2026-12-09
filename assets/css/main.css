@@ -279,6 +279,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
   height: 82px;
 }
 
@@ -286,13 +287,16 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 /* Desktop Navigation Menu */
 .nav-menu {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 22px;
+  margin-left: auto;
+  margin-right: 36px;
 }
 
 .nav-link {
@@ -301,6 +305,7 @@ button {
   color: var(--text-secondary);
   padding: 8px 0;
   position: relative;
+  white-space: nowrap;
   transition: color var(--transition-fast);
 }
 
@@ -1149,6 +1154,28 @@ button {
 }
 
 /* Responsive Breakpoints */
+@media (max-width: 1240px) {
+  .navbar {
+    gap: 16px;
+  }
+  .nav-menu {
+    gap: 15px;
+    margin-right: 18px;
+  }
+  .nav-link {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 1120px) {
+  .nav-menu {
+    display: none;
+  }
+  .mobile-toggle {
+    display: flex;
+  }
+}
+
 @media (max-width: 1024px) {
   .pillars-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1174,12 +1201,6 @@ button {
 @media (max-width: 768px) {
   .top-bar {
     display: none;
-  }
-  .nav-menu {
-    display: none;
-  }
-  .mobile-toggle {
-    display: flex;
   }
   .section {
     padding-top: 64px;

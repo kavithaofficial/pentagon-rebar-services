@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFaqAccordion();
   initBackToTop();
   initSmoothScroll();
+  initContactForm();
 });
 
 /* --------------------------------------------------------------------------
@@ -126,5 +127,124 @@ function initSmoothScroll() {
         });
       }
     });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   6. Estimate Request Form (Formspree Submission & Validation)
+   -------------------------------------------------------------------------- */
+function isValidHttpUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.hostname.includes('.');
+  } catch {
+    return false;
+  }
+}
+
+function initContactForm() {
+  const form = document.getElementById('contact-rfq-form');
+  if (!form) return;
+
+  const submitBtn = document.getElementById('contact-submit-btn');
+  const successBox = document.getElementById('form-success-message');
+  const errorBox = document.getElementById('form-error-message');
+  const errorText = document.getElementById('form-error-text');
+  const linkInput = document.getElementById('contact-link');
+  const linkError = document.getElementById('contact-link-error');
+  const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+  let isSubmitting = false;
+
+  if (linkInput && linkError) {
+    linkInput.addEventListener('input', () => {
+      linkError.style.display = 'none';
+      linkError.textContent = '';
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    if (successBox) successBox.style.display = 'none';
+    if (errorBox) errorBox.style.display = 'none';
+    if (linkError) {
+      linkError.style.display = 'none';
+      linkError.textContent = '';
+    }
+
+    if (!form.reportValidity()) {
+      return;
+    }
+
+    if (linkInput) {
+      const linkVal = linkInput.value.trim();
+      if (linkVal && !isValidHttpUrl(linkVal)) {
+        if (linkError) {
+          linkError.textContent = 'Please enter a valid URL starting with https:// or http:// (e.g. https://drive.google.com/...).';
+          linkError.style.display = 'block';
+        }
+        linkInput.focus();
+        return;
+      }
+      linkInput.value = linkVal;
+    }
+
+    isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitBtn.style.opacity = '0.75';
+      submitBtn.textContent = 'SUBMITTING REQUEST...';
+    }
+
+    try {
+      const formData = new FormData(form);
+      const fileInput = document.getElementById('contact-file');
+      if (fileInput && fileInput.files && fileInput.files.length === 0) {
+        formData.delete('drawing_file');
+      }
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message = data && Array.isArray(data.errors) && data.errors.length
+          ? data.errors.map(err => err.message).join(' ')
+          : 'We were unable to submit your request. Please check your entries and try again.';
+        throw new Error(message);
+      }
+
+      form.reset();
+      if (successBox) {
+        successBox.style.display = 'block';
+        successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } catch (err) {
+      if (errorText) {
+        errorText.textContent = err && err.message
+          ? err.message
+          : 'A network error occurred while submitting your request. Please try again.';
+      }
+      if (errorBox) {
+        errorBox.style.display = 'block';
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } finally {
+      isSubmitting = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitBtn.style.opacity = '';
+        submitBtn.innerHTML = originalBtnHtml;
+      }
+    }
   });
 }
